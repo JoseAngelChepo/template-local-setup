@@ -26,14 +26,22 @@ mkdir -p ~/Development/template/.mongo-data
 mongod --dbpath ~/Development/template/.mongo-data --bind_ip 127.0.0.1 --port 27017
 ```
 
-### Port 3001 already in use
+### A default port is already in use
+
+Inspect the listener and its project first:
 
 ```bash
-lsof -i :3001
-kill <PID>
+lsof -nP -iTCP:3000 -iTCP:3001 -sTCP:LISTEN
 ```
 
-Or set `PORT=3002` in `.env` **and** update platform `NEXT_PUBLIC_API_URL` to match.
+Do not stop another project's process to free a port. Choose unused ports.
+For a different API port, set backend `PORT` and frontend
+`NEXT_PUBLIC_API_URL=http://localhost:<api-port>/api/v1`; update
+`GOOGLE_CALLBACK_URL` when OAuth is configured. For a different web port,
+start with `npm run dev -- --port <web-port>`, set `NEXT_PUBLIC_APP_URL`, and
+align backend `FRONTEND_URL` and `CORS_ORIGIN`. Rebuild/restart after public env
+changes. Only stop a listener when the user requests it and its identity is
+confirmed.
 
 ### `npm` not found in PATH
 
@@ -98,4 +106,4 @@ Resend vars must be set; check Resend dashboard logs. Optional for initial local
 - If `.env` was ever committed, rotate all secrets before pushing
 - Run `npm run audit:security` in both repos and inspect full `npm audit` results before handoff
 - Do not force `brace-expansion` 5 into frontend `minimatch` 3; it breaks ESLint
-- The current development-only `braces` advisory arrives through Next ESLint/fast-glob/micromatch; recheck upstream patches instead of applying the incompatible Next ESLint 14 downgrade
+- Audit findings change over time. On 2026-12-03, frontend full audit and backend production-only audit are clean; backend development tooling retains three moderate findings through Nest CLI/glob/minimatch. Re-audit and validate compatible fixes; do not downgrade Next ESLint or force a major CLI migration merely to silence a warning.

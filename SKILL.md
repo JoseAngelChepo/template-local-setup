@@ -74,6 +74,11 @@ Confirm or install:
 Check listeners and their project before choosing ports: **3000** (web), **3001** (API).
 Check **27017** only for a local MongoDB setup. Reuse the chosen existing MongoDB
 service; do not stop another project's process to free a port.
+If 3000 or 3001 is occupied, choose free ports for the new project and align
+backend `PORT`, `FRONTEND_URL`, `CORS_ORIGIN`, frontend `NEXT_PUBLIC_APP_URL`,
+`NEXT_PUBLIC_API_URL`, and any configured OAuth callback. Start Next.js with
+`npm run dev -- --port <web-port>`; changing `NEXT_PUBLIC_APP_URL` alone does
+not change its listening port. Use the chosen URLs in all runtime checks.
 
 ---
 
@@ -237,8 +242,10 @@ npm audit
 npm run audit:security
 ```
 
-Expect these commands to pass and `npm audit` to report zero
-vulnerabilities.
+Expect typecheck, build, and `audit:security` to pass. Also run
+`npm audit --omit=dev` to distinguish all production advisories from the full
+build-tool audit. A passing `audit:security` only excludes high/critical
+production findings; it does not prove zero vulnerabilities.
 
 ### Frontend
 
@@ -254,13 +261,19 @@ npm audit
 Expect typecheck, lint, build, and `audit:security` to pass. Inspect the full
 `npm audit` separately and report development-tool advisories honestly.
 
-The current development-only chain is `eslint-config-next →
-@next/eslint-plugin-next → fast-glob → micromatch → braces`
-([GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm)).
-Recheck whether a compatible upstream fix exists; do not blindly run
-`npm audit fix --force`, downgrade Next.js's ESLint configuration, or override
-`brace-expansion` 5 into `minimatch` 3 to silence a warning. Document remaining
-findings and keep production dependencies patched.
+Dependency snapshot verified on **2026-12-03**: the frontend full audit is
+clean; the backend production-only audit is clean with Mongoose 8.24.12.
+The backend full audit retains three moderate development findings in
+`@nestjs/cli → glob → minimatch`. Re-audit rather than treating this snapshot
+as permanent. The previously documented frontend `braces` chain is no longer
+reported for the current lockfile.
+
+Apply compatible patches and inspect the resolved versions. Do not blindly
+run `npm audit fix --force`, downgrade Next.js's ESLint configuration, or force
+an incompatible dependency override to silence a warning. The remaining backend
+findings require a separately validated Nest CLI major migration and review of
+the existing `glob` override. Report residual advisories with their production
+or development scope.
 
 Use npm and its committed `package-lock.json` in both repositories. When
 updating dependencies, raise vulnerable minimum versions in `package.json`
@@ -316,7 +329,7 @@ Start **services first**, then **platform**.
 | OAuth redirect mismatch | `GOOGLE_CALLBACK_URL` and Google Console URI must match exactly |
 | `npm` command not found | Normalize PATH using `nvm` or Homebrew Node (`/opt/homebrew/bin`), then restart terminal |
 | Stale Next cache | `npm run dev:clean` in template-platform |
-| Port in use | `lsof -i :3000` / `lsof -i :3001` and stop conflicting process |
+| Port in use | Inspect `lsof -i :3000` / `lsof -i :3001`; use free ports and align URLs without stopping another project |
 
 More detail: [references/troubleshooting.md](references/troubleshooting.md).
 

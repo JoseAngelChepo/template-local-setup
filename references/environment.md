@@ -53,3 +53,14 @@ Copy from `.env.example`. Next.js loads `.env.local` in development.
 | OAuth callback | `GOOGLE_CALLBACK_URL` on API host | User lands on `/auth/google/callback` on web |
 
 Mismatch on URLs is the most common local setup bug.
+
+## Non-default ports
+
+If a default port is occupied by another project, choose a free one. For example,
+web 3002 with API 3001 needs `npm run dev -- --port 3002`, frontend
+`NEXT_PUBLIC_APP_URL=http://localhost:3002`, and backend
+`FRONTEND_URL=http://localhost:3002` plus `CORS_ORIGIN=http://localhost:3002`.
+Keep `NEXT_PUBLIC_API_URL=http://localhost:3001/api/v1`. Changing the public app
+URL does not change the listening port; use the CLI `--port` flag when starting
+Next.js. If the API port changes too, align `PORT`, the public API URL and any
+configured OAuth callback. Preserve the user's existing environment values.

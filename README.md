@@ -42,6 +42,7 @@ Copy or symlink this folder to `.cursor/skills/template-local-setup/` in your wo
 - Env var tables for both repos
 - Optional Google OAuth and Resend
 - Typecheck, lint, production build, and dependency-audit handoff checks
+- Port conflict handling that preserves other projects and aligns frontend/API URLs
 - Troubleshooting reference
 
 ## Structure
